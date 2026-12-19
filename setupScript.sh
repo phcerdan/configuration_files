@@ -40,6 +40,25 @@ mkdir -p $HOME/.vim ; cd $_
 #ln -s $SCRIPT_DIR/dot_files/config/gtk-3.0/gtk.css .
 mkdir -p $HOME/.config ; cd $_
 ln -s $SCRIPT_DIR/kitty .
+
+# Herdr Desktop: its .gitignore keeps generated files and session state local.
+herdr_source="$SCRIPT_DIR/dot_files/config/herdr-app"
+herdr_home="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
+if [[ ! "$herdr_home" -ef "$herdr_source" ]]; then
+    if [[ -e "$herdr_home" || -L "$herdr_home" ]]; then
+        echo "Herdr: keeping existing $herdr_home (move it aside to link $herdr_source)" >&2
+    else
+        mkdir -p "$(dirname "$herdr_home")" || exit 1
+        ln -sT "$herdr_source" "$herdr_home" || exit 1
+    fi
+fi
+
+# Herdr rewrites this layout with local terminal IDs. Seed it only once.
+if [[ "$herdr_home" -ef "$herdr_source" && ! -e "$herdr_home/layouts/board.json" && ! -L "$herdr_home/layouts/board.json" ]]; then
+    mkdir -p "$herdr_home/layouts" || exit 1
+    cp -n "$herdr_source/mods/board/board.json" "$herdr_home/layouts/board.json" || exit 1
+fi
+
 mkdir -p $HOME/.config/nvim ; cd $_
 ln -s $SCRIPT_DIR/nvim/init.lua .
 ln -s $SCRIPT_DIR/nvim/after .

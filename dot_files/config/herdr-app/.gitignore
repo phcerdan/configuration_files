@@ -1,0 +1,17 @@
+# Ignore everything Herdr writes, except these portable settings and the custom mods.
+*
+!/.gitignore
+!/keys.json
+!/settings.json
+!/mods/
+!/mods/tmux-prefix/
+!/mods/tmux-prefix/main.js
+!/mods/tmux-prefix/mod.json
+!/mods/tmux-prefix/LICENSE
+!/mods/tmux-choose/
+!/mods/tmux-choose/main.js
+!/mods/tmux-choose/mod.json
+!/mods/board/
+!/mods/board/main.js
+!/mods/board/mod.json
+!/mods/board/board.json

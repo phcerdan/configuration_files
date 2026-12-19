@@ -1,0 +1,131 @@
+{
+  "id": "root",
+  "type": "column",
+  "titlebar": "none",
+  "theme": "graphite",
+  "ui_font": "Geist",
+  "font_size": 13,
+  "background": "#14181f",
+  "colors": {
+    "background": "#191e26",
+    "foreground": "#d2d8e2",
+    "border": "#343d4c",
+    "accent": "#b1a3ff"
+  },
+  "terminal_padding": [
+    12,
+    10
+  ],
+  "gap": 0,
+  "resizable": false,
+  "children": [
+    {
+      "id": "board-header",
+      "type": "block",
+      "size": {
+        "px": 54
+      },
+      "window_drag": true,
+      "content": {
+        "mod": "board",
+        "props": {
+          "role": "header"
+        }
+      }
+    },
+    {
+      "id": "board-cards",
+      "type": "block",
+      "size": {
+        "px": 126
+      },
+      "border": {
+        "width": 1,
+        "color": "#343d4c"
+      },
+      "content": {
+        "mod": "board",
+        "props": {
+          "role": "cards"
+        }
+      }
+    },
+    {
+      "id": "workspace",
+      "type": "column",
+      "padding": [
+        8,
+        14
+      ],
+      "gap": 7,
+      "resizable": false,
+      "children": [
+        {
+          "id": "workspace-title",
+          "type": "block",
+          "size": {
+            "px": 40
+          },
+          "background": "#191e26",
+          "radius": 7,
+          "content": {
+            "mod": "board",
+            "props": {
+              "role": "terminals"
+            }
+          }
+        },
+        {
+          "id": "board-views",
+          "type": "stack",
+          "active": "live-terminals",
+          "children": [
+            {
+              "id": "live-terminals",
+              "type": "block",
+              "background": "#191e26",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 12,
+                  "radius": 7,
+                  "background": "#191e26",
+                  "lone": true,
+                  "border": {
+                    "width": 1,
+                    "color": "#343d4c"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#8077b8"
+                  },
+                  "header": {
+                    "content": {
+                      "mod": "board",
+                      "props": {
+                        "role": "pane"
+                      }
+                    },
+                    "height": 28,
+                    "position": "top",
+                    "reveal": "always"
+                  }
+                }
+              }
+            },
+            {
+              "id": "board-grid",
+              "type": "block",
+              "content": {
+                "mod": "board",
+                "props": {
+                  "role": "empty"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
