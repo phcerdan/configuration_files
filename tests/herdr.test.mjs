@@ -42,7 +42,7 @@ function session() {
     panes: () => panes, agents: () => agents, notify: n => notifications.push(n.title),
     openOverlay(spec) {
       if (spec.props.role === "history") observingMain = true;
-      else overlay = spec.props.role;
+      else overlay = spec.props.role ?? spec.props.mode;
     },
     closeOverlay: () => { overlay = null; },
     keys: () => Object.entries(bindings["mod:tmux-prefix"])
@@ -91,6 +91,80 @@ function session() {
     move: key => host.run(bindings["layout:board"]["ctrl-" + key]),
   };
 }
+
+test("prefix C opens the new space dialog and lowercase c still makes a tab", () => {
+  const s = session();
+  s.press("c", { modifiers: { shift: true } });
+  assert.equal(s.overlay(), "new-space");
+  assert.equal(bindings["mod:tmux-prefix"].c, "tmux-prefix.ctrl+a.new_tab");
+});
+
+function spaceDialog(layout = "board") {
+  const calls = [];
+  const machines = [{ name: null, layout: "ready" }, { name: "offline", layout: "unavailable" },
+    { name: "alpha", layout: "ready" }];
+  const cx = { focus_handle() {}, notify() {}, stop_propagation() {}, timer: { after() {} } };
+  const InputState = {
+    new({ value = "" }) {
+      const events = {};
+      return {
+        on(name, fn) { events[name] = fn; }, focus() { events.focus({}, cx); },
+        submit() { events.submit({}, cx); }, value: () => value, set_value(v) { value = v; },
+      };
+    },
+  };
+  const Choose = loadMod("tmux-choose", {
+    View: class {}, InputState, machines: () => machines, shared: () => layout,
+    spaces: () => [{ active: true, machine: null }],
+    focused: () => ({ terminal: "alpha/t1", cwd: "/srv/demo" }),
+    props: () => ({ mode: "new-space", overlay: "dialog" }),
+    closeOverlay: id => calls.push(["close", id]), run: (cmd, args) => calls.push([cmd, args]),
+  }, "Choose");
+  const chooser = new Choose();
+  chooser.init({}, cx);
+  return { form: chooser.form, machines, calls, key: key => chooser.form.key({ key }, cx) };
+}
+
+test("new space uses the grid tile's machine and opens Live workspace once", () => {
+  const { form, calls, key } = spaceDialog();
+  assert.equal(form.machine, "alpha");
+  assert.equal(form.folder.value(), "/srv/demo");
+  key("tab");
+  assert.equal(form.field, form.folder);
+  form.folder.set_value("/srv/another repo");
+  form.name.set_value("  New project  ");
+  form.folder.submit();
+  form.create();
+  assert.deepEqual(calls, [
+    ["close", "dialog"],
+    ["space.new", { machine: "alpha", name: "New project", folder: "/srv/another repo" }],
+    ["layout.select", { stack: "board-views", child: "live-terminals" }],
+  ]);
+});
+
+test("new space keeps paths per machine and skips offline hosts", () => {
+  const { form, calls, key } = spaceDialog("main");
+  key("up");
+  assert.equal(form.machine, "");
+  assert.equal(form.folder.value(), "");
+  form.folder.set_value("C:/Projects");
+  key("down");
+  assert.equal(form.folder.value(), "/srv/demo");
+  key("down");
+  form.name.submit();
+  assert.deepEqual(calls, [["close", "dialog"], ["space.new", { machine: "", folder: "C:/Projects", name: "" }]]);
+});
+
+test("a disconnect or Esc never creates a space on a fallback machine", () => {
+  const { form, calls, machines, key } = spaceDialog();
+  machines[2].layout = "unavailable";
+  form.create();
+  assert.deepEqual(calls, []);
+  key("escape");
+  machines[2].layout = "ready";
+  form.create();
+  assert.deepEqual(calls, [["close", "dialog"]]);
+});
 
 test("compact cards hide automatic tab numbers and distinguish otherwise identical agents", () => {
   const { cardLabels } = loadMod("board", { View: class {} }, "{ cardLabels }");

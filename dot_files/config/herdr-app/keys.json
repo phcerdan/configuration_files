@@ -38,6 +38,7 @@
     "ctrl-a": "tmux-prefix.ctrl+a.send_prefix",
     "escape": "tmux-prefix.ctrl+a.cancel",
     "c": "tmux-prefix.ctrl+a.new_tab",
+    "shift-c": "tmux-prefix.ctrl+a.new_space",
     "%": "tmux-prefix.ctrl+a.split_right",
     "\"": "tmux-prefix.ctrl+a.split_down",
     "x": "tmux-prefix.ctrl+a.close_pane",

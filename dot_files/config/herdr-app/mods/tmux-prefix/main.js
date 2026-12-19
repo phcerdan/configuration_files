@@ -100,7 +100,7 @@ export default class TmuxPrefix extends View {
 
   choose(mode) {
     this.dismiss();
-    openOverlay({ mod: "tmux-choose", props: { mode }, kind: "dialog", width: 610, height: 430 });
+    openOverlay({ mod: "tmux-choose", props: { mode }, kind: "dialog", width: 610, height: mode === "new-space" ? 344 : 430 });
   }
 
   toggleDashboard() {
@@ -152,6 +152,7 @@ export default class TmuxPrefix extends View {
       if (shared("layout") === "board") return run("board." + BOARD[action]);
       return notify({ title: "Switch to the Board layout to use this shortcut." });
     }
+    if (action === "new_space") return this.choose("new-space");
     if (action === "select_space") return this.choose("space");
     if (action === "select_tab") return this.choose("tab");
     if (action === "close_tab") return this.closeTab();
